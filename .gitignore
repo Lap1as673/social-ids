@@ -1,4 +1,49 @@
-# ML data
+# --- ML data ---
 services/ml/data/
 *.parquet
 *.csv
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+ENV/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Jupyter ---
+.ipynb_checkpoints/
+
+# --- IDE / editors ---
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+
+# --- Docker ---
+*.log
+
+# --- Env files ---
+.env
+.env.*
+!.env.example
+
+# --- Uploads (динамические файлы) ---
+services/target-site/app/static/uploads/*
+!services/target-site/app/static/uploads/.gitkeep
+
+# --- Misc ---
+*.pkl
+*.joblib
