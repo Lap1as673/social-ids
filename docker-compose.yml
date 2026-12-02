@@ -48,18 +48,46 @@ services:
       - target-site
     networks:
       - social-net
-      
+
+  detection-service:
+    build:
+      context: ./services/detection-service
+    container_name: social-detection-service
+    environment:
+      - MODELS_DIR=/app/models
+      - POSTGRES_HOST=postgres
+    volumes:
+      - ./services/ml/models:/app/models:ro
+    ports:
+      - "8001:8001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - social-net
+
+  adapter:
+    build:
+      context: ./services/adapter
+    container_name: social-adapter
+    environment:
+      - DETECTION_URL=http://detection-service:8001/predict
+      - CSV_DIR=/app/output
+    volumes:
+      - ./services/cicflowmeter/output:/app/output:ro  # Монтируем папку output от CICFlowMeter
+    depends_on:
+      - detection-service
+    networks:
+      - social-net
+
   cicflowmeter:
     image: mielverkerken/cicflowmeter:1.0.0
     container_name: social-cicflowmeter
-    # Мы будем запускать его вручную с нужными аргументами, поэтому command не указываем
-    # или ставим sleep, чтобы контейнер не завершался сразу
-    command: tail -f /dev/null 
     volumes:
       - ./services/cicflowmeter/input:/tmp/pcap/input
       - ./services/cicflowmeter/output:/tmp/pcap/output
-    network_mode: host # Или подключить к сети target-site, но для sniffing нужен доступ
-    privileged: true
+    networks:
+      - social-net
 volumes:
   pgdata:
 
