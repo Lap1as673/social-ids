@@ -1,0 +1,10 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: 'detection-service'
+    static_configs:
+      - targets: ['detection-service:8001']
+  - job_name: 'target-site'
+    static_configs:
+      - targets: ['target-site:8000']
