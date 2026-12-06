@@ -2,16 +2,21 @@ apiVersion: 1
 
 datasources:
   - name: Prometheus
+    uid: prometheus
     type: prometheus
     access: proxy
     url: http://prometheus:9090
     isDefault: true
+    editable: false
 
   - name: PostgreSQL
+    uid: postgres
     type: postgres
+    access: proxy
     url: postgres:5432
     database: social
     user: social
+    editable: false
     secureJsonData:
       password: social
     jsonData:

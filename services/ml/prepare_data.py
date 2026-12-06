@@ -2,9 +2,11 @@ import pandas as pd
 import numpy as np
 import os
 import glob
+from pathlib import Path
 
-DATA_DIR = "/home/laplas/Документы/Project/social-ids/services/ml/data/raw"
-OUTPUT_FILE = "/home/laplas/Документы/Project/social-ids/services/ml/data/processed/cicids2018_cleaned.parquet"
+BASE_DIR = Path(__file__).resolve().parent
+DATA_DIR = BASE_DIR / "data" / "raw"
+OUTPUT_FILE = BASE_DIR / "data" / "processed" / "cicids2018_cleaned.parquet"
 
 def clean_cicids(df: pd.DataFrame) -> pd.DataFrame:
     print(f"Исходный размер: {df.shape}")

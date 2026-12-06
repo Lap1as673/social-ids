@@ -1,5 +1,6 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI
 from contextlib import asynccontextmanager
+from app.features import extract_endpoints
 from app.model import model
 from app.db import init_db, SessionLocal, Alert
 from app.schemas import AlertResponse
@@ -25,10 +26,11 @@ async def predict(flow: dict):
     message = "Attack detected!" if label == 1 else "Benign"
     
     if label == 1:
+        endpoints = extract_endpoints(flow)
         async with SessionLocal() as db:
             alert = Alert(
-                src_ip=flow.get("src_ip", "unknown"),
-                dst_ip=flow.get("dst_ip", "unknown"),
+                src_ip=endpoints["src_ip"],
+                dst_ip=endpoints["dst_ip"],
                 label=label,
                 confidence=confidence,
                 message=message

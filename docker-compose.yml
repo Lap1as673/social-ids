@@ -29,11 +29,18 @@ services:
       DATABASE_URL: postgresql+asyncpg://social:social@postgres:5432/social
     ports:
       - "8000:8000"
+    restart: unless-stopped
     depends_on:
       postgres:
         condition: service_healthy
     networks:
       - social-net
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
     cap_add:
       - NET_ADMIN
       - NET_RAW
@@ -42,10 +49,12 @@ services:
     build:
       context: ./services/attack-generator
     container_name: social-attack-generator
+    profiles: ["attacks"]
     environment:
       - TARGET_URL=http://target-site:8000
     depends_on:
-      - target-site
+      target-site:
+        condition: service_healthy
     networks:
       - social-net
 
@@ -60,15 +69,29 @@ services:
       - ./services/ml/models:/app/models:ro
     ports:
       - "8001:8001"
+    restart: unless-stopped
     depends_on:
       postgres:
         condition: service_healthy
     networks:
       - social-net
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8001/health', timeout=3)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
 
   prometheus:
     image: prom/prometheus:latest
     container_name: social-prometheus
+    restart: unless-stopped
     volumes:
       - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
     ports:
@@ -79,6 +102,7 @@ services:
   grafana:
     image: grafana/grafana:latest
     container_name: social-grafana
+    restart: unless-stopped
     ports:
       - "3000:3000"
     environment:
@@ -87,8 +111,10 @@ services:
       - ./infra/grafana/provisioning:/etc/grafana/provisioning
       - ./infra/grafana/dashboards:/var/lib/grafana/dashboards
     depends_on:
-      - prometheus
-      - postgres
+      prometheus:
+        condition: service_started
+      postgres:
+        condition: service_healthy
     networks:
       - social-net
 
@@ -96,19 +122,24 @@ services:
     build:
       context: ./services/adapter
     container_name: social-adapter
+    restart: unless-stopped
     environment:
       - DETECTION_URL=http://detection-service:8001/predict
       - CSV_DIR=/app/output
+      - POLL_INTERVAL=5
     volumes:
       - ./services/cicflowmeter/output:/app/output:ro  # Монтируем папку output от CICFlowMeter
     depends_on:
-      - detection-service
+      detection-service:
+        condition: service_healthy
     networks:
       - social-net
 
+  # Одноразовый инструмент: docker compose run --rm cicflowmeter <pcap> <outdir>
   cicflowmeter:
     image: mielverkerken/cicflowmeter:1.0.0
     container_name: social-cicflowmeter
+    profiles: ["tools"]
     volumes:
       - ./services/cicflowmeter/input:/tmp/pcap/input
       - ./services/cicflowmeter/output:/tmp/pcap/output

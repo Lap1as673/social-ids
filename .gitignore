@@ -11,6 +11,7 @@ __pycache__/
 .Python
 .venv/
 venv/
+.venv-test/
 env/
 ENV/
 .pytest_cache/

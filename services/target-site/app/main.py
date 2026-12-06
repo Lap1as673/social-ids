@@ -3,6 +3,7 @@ from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
+from prometheus_fastapi_instrumentator import Instrumentator
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.config import settings
@@ -22,6 +23,9 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title=settings.APP_NAME, lifespan=lifespan)
+
+# Prometheus-метрики: /metrics (HTTP-запросы, задержки, in-progress)
+Instrumentator().instrument(app).expose(app)
 
 # 2. Подключаем обработчики ошибок
 app.add_exception_handler(StarletteHTTPException, http_exception_handler)

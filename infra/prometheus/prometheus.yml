@@ -1,10 +1,18 @@
 global:
   scrape_interval: 15s
+  evaluation_interval: 15s
 
 scrape_configs:
-  - job_name: 'detection-service'
+  - job_name: 'prometheus'
     static_configs:
-      - targets: ['detection-service:8001']
+      - targets: ['localhost:9090']
+
   - job_name: 'target-site'
+    metrics_path: /metrics
     static_configs:
       - targets: ['target-site:8000']
+
+  - job_name: 'detection-service'
+    metrics_path: /metrics
+    static_configs:
+      - targets: ['detection-service:8001']
